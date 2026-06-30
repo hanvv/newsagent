@@ -1,0 +1,86 @@
+=== Sources ===
+  id: 1
+  name: zhihu
+  type: builtin
+  config: {"url": "https://www.zhihu.com/hot"}
+  enabled: 0
+  created_at: 2026-06-26 09:01:41
+
+  id: 2
+  name: kr36
+  type: builtin
+  config: {"url": "https://www.36kr.com/hot"}
+  enabled: 0
+  created_at: 2026-06-26 09:01:41
+
+  id: 3
+  name: juejin
+  type: builtin
+  config: {"url": "https://juejin.cn/hot"}
+  enabled: 0
+  created_at: 2026-06-26 09:01:41
+
+  id: 4
+  name: aihot
+  type: rss
+  config: {"url": "https://aihot.virxact.com/feed.xml"}
+  enabled: 1
+  created_at: 2026-06-29 06:41:13
+
+=== Hot Topics Count: 278 ===
+
+#27 [src=zhihu] score=100  title=热点1
+#25 [src=zhihu] score=100  title=热点1
+#23 [src=zhihu] score=100  title=热点1
+#21 [src=zhihu] score=100  title=热点1
+#19 [src=zhihu] score=100  title=热点1
+#17 [src=zhihu] score=100  title=热点1
+#15 [src=zhihu] score=100  title=热点1
+#13 [src=zhihu] score=100  title=热点1
+#11 [src=zhihu] score=100  title=热点1
+#9 [src=zhihu] score=100  title=热点1
+#7 [src=zhihu] score=100  title=热点1
+#5 [src=zhihu] score=100  title=热点1
+#3 [src=zhihu] score=100  title=热点1
+#1 [src=zhihu] score=100  title=热点1
+#179 [src=kr36] score=None  title=中芯国际与嘉楠科技合作14nm矿机芯片，知情人士：能否量产要看行情
+#180 [src=kr36] score=None  title=三大运营商年内推出5G消息
+#181 [src=kr36] score=None  title=欧洲在线订餐服务Takeaway.com：外卖订单开始强劲复苏
+#182 [src=kr36] score=None  title=北京规模以上工业企业开复工率已达99.9%
+#183 [src=kr36] score=None  title=韩国：违反居家隔离措施者，需佩戴电子手环
+#184 [src=kr36] score=None  title=马布里官方旗舰店入驻拼多多，“发光篮球”将登陆百亿补贴
+#185 [src=kr36] score=None  title=好未来《熊猫博士》3D动画片登陆央视少儿频道
+#186 [src=kr36] score=None  title=瑞德西韦同情用药的数据存在局限性，中国重症临床试验已中止
+#187 [src=kr36] score=None  title=广东餐饮协会提议美团：取消独家条款，降佣5%及以上
+#188 [src=kr36] score=None  title=小鹏汽车一季度上险量2331台
+#189 [src=kr36] score=None  title=持续助力中小企业复苏，字节跳动抗疫支出超10亿元
+#190 [src=kr36] score=None  title=海航集团与中国旅游集团战略合作，推动海南自贸区消费升级
+#191 [src=kr36] score=None  title=拼多多百亿补贴开售全国首批SK-II限量版神仙水，1488套限量版上线后“秒光”
+#192 [src=kr36] score=None  title=公募基金投资新三板的相关指引有望近日公布
+#193 [src=kr36] score=None  title=新加坡暂停使用Zoom在线授课，直到安全问题解决
+#194 [src=kr36] score=None  title=阿里巴巴和浙江德清签署“数字乡村建设合作协议”
+#195 [src=kr36] score=None  title=孙正义批评日本政府应对疫情不力：休假补贴太吝啬
+#196 [src=kr36] score=None  title=特斯拉半数美国销售和交付人员将临时休假
+#197 [src=kr36] score=None  title=第三方曝光罗永浩第二场直播数据：带货销售额下降近70%
+#198 [src=kr36] score=None  title=IMS（天下秀）A股上市首份年报：2019年营收19.8亿，同比增长63.5%
+#199 [src=kr36] score=None  title=瑞德西韦治疗新冠首份临床研究：53名重度患者36人有改善
+#200 [src=kr36] score=None  title=宁德时代德国工厂正努力建设，时间方面要后挪
+#201 [src=kr36] score=None  title=亚马逊正为一线员工建新冠病毒检测中心
+#202 [src=kr36] score=None  title=海底捞之后，西贝也因涨价道歉
+#203 [src=kr36] score=None  title=美国洛杉矶地区延长居家令至5月15日
+#204 [src=kr36] score=None  title=苹果与谷歌联手，打造应用追踪新冠病毒传播
+#205 [src=kr36] score=None  title=比尔·盖茨：美国经济无法恢复至疫情前，新冠疫苗至少要等18个月
+#206 [src=kr36] score=None  title=奥克斯空调能效标识不合规被处罚，此前被格力举报
+#207 [src=kr36] score=None  title=Facebook薪酬中值25万美元，扎克伯格去年总薪酬2340万
+#208 [src=kr36] score=None  title=不受疫情影响，软银仍推进410亿美元资产出售计划
+#209 [src=kr36] score=None  title=菜鸟国际欧洲区负责人：跨境电商物流订单已恢复至疫前水平
+#210 [src=kr36] score=None  title=AppAnnie发布声明：拼多多相关数据还需校验，此前排名报道已撤回
+#211 [src=kr36] score=None  title=罗永浩开始第二次带货直播
+#212 [src=kr36] score=None  title=北京出台出租汽车行业减收承包金政策
+#213 [src=kr36] score=None  title=视觉中国：雷腾律师事务所网络散布“举报函”内容严重不实
+#214 [src=kr36] score=None  title=国家发改委等部门：鼓励发展供应链金融
+#215 [src=kr36] score=None  title=国家发改委等部门：鼓励平台企业创新“轻量应用”“微服务”
+#216 [src=kr36] score=None  title=国家发改委等部门：大力发展共享经济、数字贸易、零工经济
+#217 [src=kr36] score=None  title=国家发改委等部门：加快数字化转型共性技术、关键技术研发应用
+#218 [src=kr36] score=None  title=儿童阅读力教育服务商“一亩童书馆”获天使轮融资
+#219 [src=kr36] score=None  title=神州优车：瑞幸咖啡事件对公司及控股子公司经营活动无直接影响

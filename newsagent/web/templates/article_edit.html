@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}编辑文章 - 新闻热点写作 Agent{% endblock %}
+
+{% block content %}
+<div x-data="articleEditApp()">
+    <div x-show="!article" class="empty-state">
+        <p>文章未找到</p>
+        <a href="/articles" class="btn btn-primary">返回文章列表</a>
+    </div>
+
+    <template x-if="article">
+        <div>
+            <div class="page-header">
+                <div>
+                    <h1 x-text="article.title"></h1>
+                    <p class="text-muted">
+                        状态: <span class="status-badge" :class="'status-' + article.status">
+                            <span x-text="statusIcon(article.status)"></span>
+                            <span x-text="article.status"></span>
+                        </span>
+                        <span x-show="article.style"> | 风格: <span x-text="article.style"></span></span>
+                        <span x-show="article.llm_model"> | 模型: <span x-text="article.llm_model"></span></span>
+                    </p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm" :class="previewMode ? 'btn-primary' : 'btn-secondary'"
+                            @click="previewMode = true">
+                        &#x1F441;&#xFE0F; 预览
+                    </button>
+                    <button class="btn btn-sm" :class="!previewMode ? 'btn-primary' : 'btn-secondary'"
+                            @click="previewMode = false">
+                        &#x270F;&#xFE0F; 编辑
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="message" x-text="message"
+                 x-transition.duration.300ms
+                 :class="'alert alert-' + (messageType || 'info')"
+                 style="display: none;">
+            </div>
+
+            <!-- 编辑模式 -->
+            <div x-show="!previewMode">
+                <div class="form-group">
+                    <label class="form-label" for="edit-title">标题</label>
+                    <input id="edit-title" type="text" class="form-input" x-model="editForm.title" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-content">内容 (Markdown)</label>
+                    <textarea id="edit-content" class="form-textarea editor-textarea"
+                              x-model="editForm.content" rows="20"></textarea>
+                </div>
+            </div>
+
+            <!-- 预览模式 -->
+            <div x-show="previewMode" class="card">
+                <div class="preview-content" x-html="renderedContent"></div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="form-actions">
+                <button class="btn btn-primary" @click="saveArticle()" :disabled="saving">
+                    <span x-text="saving ? '保存中...' : '&#x1F4BE; 保存'"></span>
+                </button>
+                <button class="btn btn-success" @click="publishArticle()" :disabled="publishing"
+                        x-show="article.status !== 'published'">
+                    <span x-text="publishing ? '发布中...' : '&#x1F680; 发布'"></span>
+                </button>
+                <button class="btn btn-danger" @click="deleteArticle()" :disabled="deleting">
+                    <span x-text="deleting ? '删除中...' : '&#x1F5D1; 删除'"></span>
+                </button>
+                <a href="/articles" class="btn btn-secondary">返回列表</a>
+            </div>
+        </div>
+    </template>
+</div>
+{% endblock %}
+
+{% block head %}
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.x/marked.min.js"></script>
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('articleEditApp', () => ({
+            article: null,
+            editForm: {
+                title: '',
+                content: '',
+            },
+            previewMode: true,
+            saving: false,
+            publishing: false,
+            deleting: false,
+            message: '',
+            messageType: 'info',
+
+            sourceMap: {{ source_map|safe }},
+
+            init() {
+                const articleId = window.location.pathname.split('/').pop();
+                if (articleId) {
+                    this.loadArticle(articleId);
+                }
+            },
+
+            statusIcon(status) {
+                const icons = { draft: '&#x1F4DD;', reviewed: '&#x2705;', publishing: '&#x1F504;', published: '&#x1F680;' };
+                return icons[status] || '&#x1F4C4;';
+            },
+
+            get renderedContent() {
+                if (!this.editForm.content) return '';
+                if (typeof marked !== 'undefined') {
+                    return marked.parse(this.editForm.content);
+                }
+                return '<pre>' + this.editForm.content + '</pre>';
+            },
+
+            async loadArticle(id) {
+                try {
+                    const res = await fetch('/api/articles/' + id);
+                    const data = await res.json();
+                    if (data.article) {
+                        this.article = data.article;
+                        this.editForm.title = data.article.title;
+                        this.editForm.content = data.article.content;
+                    } else {
+                        this.message = '文章未找到';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '加载失败: ' + e.message;
+                    this.messageType = 'error';
+                }
+            },
+
+            async saveArticle() {
+                if (!this.article) return;
+                this.saving = true;
+                this.message = '';
+                try {
+                    const formData = new URLSearchParams();
+                    formData.append('title', this.editForm.title);
+                    formData.append('content', this.editForm.content);
+                    const res = await fetch('/api/articles/' + this.article.id + '/update', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString(),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = '保存成功';
+                        this.messageType = 'success';
+                        this.article.title = this.editForm.title;
+                        this.article.content = this.editForm.content;
+                    } else {
+                        this.message = data.error || '保存失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '保存失败: ' + e.message;
+                    this.messageType = 'error';
+                } finally {
+                    this.saving = false;
+                }
+            },
+
+            async publishArticle() {
+                if (!this.article) return;
+                this.publishing = true;
+                this.message = '';
+                try {
+                    const res = await fetch('/api/articles/' + this.article.id + '/publish', {
+                        method: 'POST',
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = '发布成功';
+                        this.messageType = 'success';
+                        this.article.status = 'published';
+                    } else {
+                        this.message = data.error || '发布失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '发布失败: ' + e.message;
+                    this.messageType = 'error';
+                } finally {
+                    this.publishing = false;
+                }
+            },
+
+            async deleteArticle() {
+                if (!this.article) return;
+                if (!confirm('确定删除「' + this.article.title + '」？此操作不可撤销。')) return;
+                this.deleting = true;
+                try {
+                    const res = await fetch('/api/articles/' + this.article.id, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        window.location.href = '/articles';
+                    } else {
+                        this.message = data.error || data.detail || '删除失败';
+                        this.messageType = 'error';
+                        this.deleting = false;
+                    }
+                } catch (e) {
+                    this.message = '删除失败: ' + e.message;
+                    this.messageType = 'error';
+                    this.deleting = false;
+                }
+            },
+        }));
+    });
+</script>
+{% endblock %}

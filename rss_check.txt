@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>AI HOT — 精选</title>
+    <link>https://aihot.virxact.com/</link>
+    <description>AI HOT 每日精选 AI 行业动态。模型发布 / 产品发布 / 行业事件 / 论文 / 技巧观点。</description>
+    <language>zh-CN</language>
+    <atom:link href="https://aihot.virxact.com/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Mon, 29 Jun 2026 02:08:00 GMT</lastBuildDate>
+    <ttl>15</ttl>
+    <generator>AI HOT (https://aihot.virxact.com/agent)</generator>
+    <item>
+      <title><![CDATA[分享两个Vibe Coding必备的实用Prompt：第一性原理与对抗式审查]]></title>
+      <link>https://aihot.virxact.com/items/cmqykzeht02shslivflwhgdbx</link>
+      <description><![CDATA[作者分享Vibe Coding中两个关键Prompt：一是"从第一性原理出发"，强制AI跳出类比推理，从基本事实重新推导本质，曾帮作者发现AIHOT抓取海外信源的底层流量路由隐患并彻底重构；二是"对抗式审查"，让AI站在恶意用户角度攻防式审查代码，检出OOM死循环、未来时间污染等手工难发现的BUG。两个Prompt形成生成与验证闭环，使纯Vibe Coding项目AIHOT最近一周请求量超千万次。
+
+🔗 阅读原文：https://mp.weixin.qq.com/s/umPqTD_-IubbhXIgiS47eQ]]></description>
+      <category>技巧观点</category>
+      <pubDate>Mon, 29 Jun 2026 02:08:00 GMT</pubDate>
+      <guid isPermaLink="false">cmqykzeht02shslivflwhgdbx</guid>
+      <author>noreply@aihot.virxact.com (公众号：数字生命卡兹克)</author>
+    </item>
+    <item>
+      <title><![CDATA[Artifacts 22：Zyphra、Cohere 和 Poolside 正在扩展生态系统广度]]></title>
+      <link>https://aihot.virxact.com/items/cmqy28vh30050slr1uzaev9nk</link>
+      <description><![CDATA[开源模型生态正变得更多元，参与者从少数中国公司扩展到全球各类组织。纯模型制造商包括 DeepSeek、智谱、MiniMax、Poolside、Arcee、Zyphra 及主权 AI 玩家 Cohere、Sovereign、Mistral、Trillion Labs；科技巨头如阿里 Qwen、Google Gemma 和 NVIDIA 各有不同动机；产品公司如 JetBrains、Zed、Krea、Photoroom 则训练高度专业的小模型。NVIDIA 发布 Nemotron-3-Ultra-550B-A55B-BF16，采用 LatentMoE 架构并改用 OpenMDW 许可证。Cohere 以 Apache 2.0 开源其旗舰模型 Command A+（05-2026-bf16），这是一款 218B-A25B MoE 模型，具备多模态、多语言和智能体能力。
+
+🔗 阅读原文：https://www.interconnects.ai/p/artifacts-22-zyphra-cohere-and-poolside]]></description>
+      <category>技巧观点<

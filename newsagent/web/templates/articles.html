@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}文章管理 - 新闻热点写作 Agent{% endblock %}
+
+{% block content %}
+<div x-data="articlesApp()">
+    <div class="page-header">
+        <h1>&#x1F4C4; 文章管理</h1>
+        <div class="filters">
+            <button class="btn btn-sm" :class="filter === 'all' ? 'btn-primary' : 'btn-secondary'"
+                    @click="setFilter('all')">全部</button>
+            <button class="btn btn-sm" :class="filter === 'draft' ? 'btn-primary' : 'btn-secondary'"
+                    @click="setFilter('draft')">&#x1F4DD; 草稿</button>
+            <button class="btn btn-sm" :class="filter === 'published' ? 'btn-primary' : 'btn-secondary'"
+                    @click="setFilter('published')">&#x1F680; 已发布</button>
+        </div>
+    </div>
+
+    <div x-show="message" x-text="message"
+         x-transition.duration.300ms
+         :class="'alert alert-' + (messageType || 'info')"
+         style="display: none;">
+    </div>
+
+    <div x-show="articles.length === 0 && !loading" class="empty-state">
+        <p>暂无文章</p>
+    </div>
+
+    <div class="articles-list">
+        <template x-for="article in articles" :key="article.id">
+            <div class="card article-card">
+                <div class="article-card-body" @click="window.location.href='/articles/' + article.id">
+                    <div class="article-card-top">
+                        <span class="status-badge" :class="'status-' + article.status">
+                            <span x-text="statusIcon(article.status)"></span>
+                            <span x-text="article.status"></span>
+                        </span>
+                        <span x-show="article.style" class="style-tag" x-text="article.style"></span>
+                    </div>
+                    <h3 class="article-card-title" x-text="article.title"></h3>
+                    <p class="article-card-meta">
+                        <span x-text="article.llm_model ? '模型: ' + article.llm_model : ''"></span>
+                        <span x-show="article.updated_at" x-text="' | ' + (article.updated_at || '').slice(0, 10)"></span>
+                    </p>
+                </div>
+                <div class="article-card-actions">
+                    <button class="btn btn-sm btn-danger" @click.stop="deleteArticle(article.id, article.title)" title="删除文章">&#x1F5D1; 删除</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('articlesApp', () => ({
+            articles: [],
+            loading: false,
+            filter: 'all',
+            message: '',
+            messageType: 'info',
+
+            sourceMap: {{ source_map|safe }},
+
+            init() {
+                this.loadArticles();
+            },
+
+            statusIcon(status) {
+                const icons = { draft: '&#x1F4DD;', reviewed: '&#x2705;', publishing: '&#x1F504;', published: '&#x1F680;' };
+                return icons[status] || '&#x1F4C4;';
+            },
+
+            setFilter(status) {
+                this.filter = status;
+                this.loadArticles();
+            },
+
+            async loadArticles() {
+                this.loading = true;
+                try {
+                    const url = this.filter === 'all' ? '/api/articles' : '/api/articles?status=' + this.filter;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    this.articles = data.articles || [];
+                } catch (e) {
+                    this.message = '加载失败: ' + e.message;
+                    this.messageType = 'error';
+                } finally {
+                    this.loading = false;
+                }
+            },
+
+            async deleteArticle(id, title) {
+                if (!confirm('确定删除「' + title + '」？此操作不可撤销。')) return;
+                try {
+                    const res = await fetch('/api/articles/' + id, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        this.message = '已删除';
+                        this.messageType = 'success';
+                        this.articles = this.articles.filter(a => a.id !== id);
+                    } else {
+                        this.message = data.error || data.detail || '删除失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '删除失败: ' + e.message;
+                    this.messageType = 'error';
+                }
+            },
+        }));
+    });
+</script>
+{% endblock %}

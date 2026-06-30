@@ -1,0 +1,12 @@
+Total: 51 titles
+
+AI HOT — 精选
+
+分享两个Vibe Coding必备的实用Prompt：第一性原理与对抗式审查
+
+Artifacts 22：Zyphra、Cohere 和 Poolside 正在扩展生态系统广度
+
+Wayfinder Router：在本地和托管的大语言模型之间进行确定性查询路由
+
+Grok 4.5 私测于 SpaceX 和 Tesla，性能接近 Opus
+

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}设置 - 新闻热点写作 Agent{% endblock %}
+
+{% block content %}
+<div x-data="settingsApp()">
+    <div class="page-header">
+        <h1>&#x2699;&#xFE0F; 设置</h1>
+    </div>
+
+    <div x-show="message" x-text="message"
+         x-transition.duration.300ms
+         :class="'alert alert-' + (messageType || 'info')"
+         style="display: none;">
+    </div>
+
+    <!-- LLM 配置 -->
+    <div class="card settings-section">
+        <h2 class="section-title">LLM 模型配置</h2>
+        <div class="form-group">
+            <label class="form-label" for="llm-select">当前 LLM Provider</label>
+            <div class="form-inline">
+                <select id="llm-select" class="form-select" x-model="provider">
+                    <option value="claude">Claude (Anthropic)</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="deepseek">DeepSeek</option>
+                </select>
+                <button class="btn btn-primary" @click="switchProvider()">保存配置</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="anthropic-base-url">Anthropic Base URL <span class="text-muted" style="font-weight:400;">（留空用官方地址）</span></label>
+            <input id="anthropic-base-url" type="text" class="form-input" x-model="anthropicBaseUrl"
+                   placeholder="https://api.anthropic.com" />
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="openai-base-url">OpenAI / 兼容 API Base URL <span class="text-muted" style="font-weight:400;">（留空用官方地址）</span></label>
+            <input id="openai-base-url" type="text" class="form-input" x-model="openaiBaseUrl"
+                   placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="anthropic-model">Anthropic 模型 <span class="text-muted" style="font-weight:400;">（留空用 claude-sonnet-4-6）</span></label>
+            <input id="anthropic-model" type="text" class="form-input" x-model="anthropicModel"
+                   placeholder="claude-sonnet-4-6" />
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="openai-model">OpenAI / 兼容 API 模型 <span class="text-muted" style="font-weight:400;">（留空用 gpt-4o）</span></label>
+            <input id="openai-model" type="text" class="form-input" x-model="openaiModel"
+                   placeholder="gpt-4o" />
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="deepseek-model">DeepSeek 模型 <span class="text-muted" style="font-weight:400;">（留空用 deepseek-chat）</span></label>
+            <input id="deepseek-model" type="text" class="form-input" x-model="deepseekModel"
+                   placeholder="deepseek-chat" />
+        </div>
+    </div>
+
+    <!-- 新闻源管理 -->
+    <div class="card settings-section">
+        <h2 class="section-title">新闻源管理</h2>
+
+        <div class="sources-list">
+            <template x-for="source in sources" :key="source.id">
+                <div class="source-item">
+                    <div class="source-info">
+                        <span class="source-badge" :class="'source-' + source.name" x-text="sourceLabel(source.name)"></span>
+                        <span class="source-type" x-text="'(' + source.type + ')'"></span>
+                    </div>
+                    <div class="source-actions">
+                        <label class="toggle-switch">
+                            <input type="checkbox"
+                                   :checked="source.enabled === 1 || source.enabled === true"
+                                   @change="toggleSource(source.id, $event.target.checked)" />
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- 添加 RSS 订阅源 -->
+    <div class="card settings-section">
+        <h2 class="section-title">添加 RSS 订阅源</h2>
+        <div class="form-group">
+            <label class="form-label" for="rss-name">名称</label>
+            <input id="rss-name" type="text" class="form-input" x-model="rssForm.name"
+                   placeholder="例如: 虎嗅网" />
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="rss-url">RSS Feed URL</label>
+            <input id="rss-url" type="text" class="form-input" x-model="rssForm.url"
+                   placeholder="https://example.com/feed.xml" />
+        </div>
+        <button class="btn btn-primary" @click="addRssSource()">添加 RSS 源</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('settingsApp', () => ({
+            provider: '{{ current_provider }}',
+            anthropicBaseUrl: '{{ anthropic_base_url }}',
+            openaiBaseUrl: '{{ openai_base_url }}',
+            anthropicModel: '{{ anthropic_model }}',
+            openaiModel: '{{ openai_model }}',
+            deepseekModel: '{{ deepseek_model }}',
+            sources: {{ sources | tojson }},
+            rssForm: {
+                name: '',
+                url: '',
+            },
+            message: '',
+            messageType: 'info',
+
+            sourceMap: {{ source_map|safe }},
+
+            init() {
+            },
+
+            sourceLabel(src) {
+                return this.sourceMap[src] || src;
+            },
+
+            async switchProvider() {
+                this.message = '';
+                try {
+                    const formData = new URLSearchParams();
+                    formData.append('provider', this.provider);
+                    formData.append('anthropic_base_url', this.anthropicBaseUrl);
+                    formData.append('openai_base_url', this.openaiBaseUrl);
+                    formData.append('anthropic_model', this.anthropicModel);
+                    formData.append('openai_model', this.openaiModel);
+                    formData.append('deepseek_model', this.deepseekModel);
+                    const res = await fetch('/api/settings/llm', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString(),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = '已切换至 ' + data.provider;
+                        this.messageType = 'success';
+                    } else {
+                        this.message = data.error || '切换失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '切换失败: ' + e.message;
+                    this.messageType = 'error';
+                }
+            },
+
+            async toggleSource(sourceId, enabled) {
+                try {
+                    const formData = new URLSearchParams();
+                    formData.append('enabled', enabled ? 'true' : 'false');
+                    const res = await fetch('/api/settings/sources/' + sourceId + '/toggle', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString(),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = enabled ? '已启用' : '已禁用';
+                        this.messageType = 'success';
+                        // 同步更新本地 sources 数组，使开关状态与实际一致
+                        const idx = this.sources.findIndex(s => s.id === sourceId);
+                        if (idx !== -1) this.sources[idx].enabled = enabled ? 1 : 0;
+                    } else {
+                        this.message = data.error || '操作失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '操作失败: ' + e.message;
+                    this.messageType = 'error';
+                }
+            },
+
+            async addRssSource() {
+                if (!this.rssForm.name || !this.rssForm.url) {
+                    this.message = '名称和 URL 不能为空';
+                    this.messageType = 'error';
+                    return;
+                }
+                this.message = '';
+                try {
+                    const formData = new URLSearchParams();
+                    formData.append('name', this.rssForm.name);
+                    formData.append('url', this.rssForm.url);
+                    const res = await fetch('/api/settings/sources/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString(),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = '添加成功';
+                        this.messageType = 'success';
+                        this.rssForm.name = '';
+                        this.rssForm.url = '';
+                        // 重新加载页面，刷新新闻源列表
+                        setTimeout(() => window.location.reload(), 800);
+                    } else {
+                        this.message = data.error || '添加失败';
+                        this.messageType = 'error';
+                    }
+                } catch (e) {
+                    this.message = '添加失败: ' + e.message;
+                    this.messageType = 'error';
+                }
+            },
+        }));
+    });
+</script>
+{% endblock %}

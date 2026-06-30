@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}新闻热点写作 Agent{% endblock %}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css" />
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <a href="/hot" class="nav-brand">新闻热点写作 Agent</a>
+            <div class="nav-links">
+                <a href="/hot" class="nav-link {% if request.url.path.startswith('/hot') %}active{% endif %}">
+                    <span class="nav-icon">&#x1F525;</span> 热点
+                </a>
+                <a href="/articles" class="nav-link {% if request.url.path.startswith('/article') %}active{% endif %}">
+                    <span class="nav-icon">&#x1F4C4;</span> 文章
+                </a>
+                <a href="/settings" class="nav-link {% if request.url.path.startswith('/setting') %}active{% endif %}">
+                    <span class="nav-icon">&#x2699;&#xFE0F;</span> 设置
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

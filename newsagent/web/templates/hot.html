@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}热点列表 - 新闻热点写作 Agent{% endblock %}
+
+{% block content %}
+<div x-data="hotApp()">
+    <!-- 顶部工具栏 -->
+    <div class="page-header">
+        <h1>&#x1F525; 今日热点</h1>
+        <button class="btn btn-primary" @click="refresh()" :disabled="loading">
+            <span x-text="loading ? '刷新中...' : '&#x1F504; 刷新热点'"></span>
+        </button>
+    </div>
+
+    <!-- 刷新反馈 -->
+    <div x-show="message" x-text="message"
+         x-transition.duration.300ms
+         :class="'alert alert-' + (messageType || 'info')"
+         style="display: none;">
+    </div>
+
+    <!-- 异常提示 -->
+    <div x-show="error" x-text="error"
+         x-transition.duration.300ms
+         class="alert alert-error"
+         style="display: none;">
+    </div>
+
+    <!-- 热点卡片列表 -->
+    <div class="hot-grid">
+        <template x-for="topic in topics" :key="topic.id">
+            <div class="card hot-card" @click="openWriteModal(topic)">
+                <div class="hot-card-header">
+                    <span class="source-badge" :class="'source-' + topic.source" x-text="sourceLabel(topic.source)"></span>
+                    <span x-show="topic.hot_score" class="hot-score">&#x1F525; <span x-text="topic.hot_score"></span></span>
+                </div>
+                <h3 class="hot-card-title" x-text="topic.title"></h3>
+                <p class="hot-card-summary" x-show="topic.summary" x-text="topic.summary.slice(0, 120)"></p>
+                <p class="hot-card-footer">
+                    <span class="hot-card-time" x-text="formatTime(topic.fetched_at)"></span>
+                    <a :href="topic.url" target="_blank" rel="noopener noreferrer" class="hot-card-link" @click.stop title="查看原文">&#x1F517; 原文</a>
+                </p>
+            </div>
+        </template>
+    </div>
+
+    <div x-show="topics.length === 0 && !loading" class="empty-state">
+        <p>暂无热点数据，点击上方按钮刷新。</p>
+    </div>
+
+    <!-- 写文章 Modal -->
+    <div x-show="showModal" class="modal-overlay" @click.self="showModal = false" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>&#x270D;&#xFE0F; 写文章</h2>
+                <button class="modal-close" @click="showModal = false">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">主题</label>
+                    <p class="form-text" x-text="selectedTopic?.title"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="style-select">写作风格</label>
+                    <select id="style-select" class="form-select" x-model="writeForm.style">
+                        <option value="深度分析">深度分析 — 3000字，数据驱动</option>
+                        <option value="轻松解读" selected>轻松解读 — 1500字，通俗易懂</option>
+                        <option value="快讯短评">快讯短评 — 500字，快速点评</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="notes-input">补充要点（可选）</label>
+                    <textarea id="notes-input" class="form-textarea" x-model="writeForm.notes"
+                              placeholder="补充写作要点，直接回车跳过" rows="3"></textarea>
+                </div>
+                <div x-show="writeError" x-text="writeError" class="alert alert-error" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @click="showModal = false">取消</button>
+                <button class="btn btn-primary" @click="submitWrite()" :disabled="writing">
+                    <span x-text="writing ? '生成中...' : '&#x1F680; 生成文章'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('hotApp', () => ({
+            topics: [],
+            loading: false,
+            message: '',
+            messageType: 'info',
+            error: '',
+            showModal: false,
+            writing: false,
+            writeError: '',
+            selectedTopic: null,
+            writeForm: {
+                style: '轻松解读',
+                notes: '',
+            },
+
+            sourceMap: {{ source_map|safe }},
+
+            init() {
+                this.loadTopics();
+            },
+
+            formatTime(isoStr) {
+                if (!isoStr) return '';
+                const now = new Date();
+                const d = new Date(isoStr);
+                const diffMs = now - d;
+                const diffMin = Math.floor(diffMs / 60000);
+                if (diffMin < 1) return '刚刚';
+                if (diffMin < 60) return diffMin + '分钟前';
+                const diffHour = Math.floor(diffMin / 60);
+                if (diffHour < 24) return diffHour + '小时前';
+                const diffDay = Math.floor(diffHour / 24);
+                if (diffDay < 7) return diffDay + '天前';
+                const pad = n => String(n).padStart(2, '0');
+                return d.getMonth()+1 + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            },
+
+            sourceLabel(src) {
+                return this.sourceMap[src] || src;
+            },
+
+            async loadTopics() {
+                try {
+                    const res = await fetch('/api/hot/topics');
+                    const data = await res.json();
+                    this.topics = data.topics || [];
+                } catch (e) {
+                    this.error = '加载热点失败: ' + e.message;
+                }
+            },
+
+            async refresh() {
+                this.loading = true;
+                this.message = '';
+                this.error = '';
+                try {
+                    const res = await fetch('/api/hot/refresh', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.message = '刷新成功，共 ' + data.count + ' 条热点';
+                        this.messageType = 'success';
+                        await this.loadTopics();
+                    } else {
+                        this.error = data.error || '刷新失败';
+                    }
+                } catch (e) {
+                    this.error = '刷新失败: ' + e.message;
+                } finally {
+                    this.loading = false;
+                }
+            },
+
+            openWriteModal(topic) {
+                this.selectedTopic = topic;
+                this.writeForm.style = '轻松解读';
+                this.writeForm.notes = '';
+                this.writeError = '';
+                this.showModal = true;
+            },
+
+            async submitWrite() {
+                if (!this.selectedTopic) return;
+                this.writing = true;
+                this.writeError = '';
+                try {
+                    const res = await fetch('/api/hot/write', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            topic_id: this.selectedTopic.id,
+                            style: this.writeForm.style,
+                            notes: this.writeForm.notes,
+                        }),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.href = '/articles/' + data.article_id;
+                    } else {
+                        this.writeError = data.error || '生成失败';
+                    }
+                } catch (e) {
+                    this.writeError = '生成失败: ' + e.message;
+                } finally {
+                    this.writing = false;
+                }
+            },
+        }));
+    });
+</script>
+{% endblock %}
