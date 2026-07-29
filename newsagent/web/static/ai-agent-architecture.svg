@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="llm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="perception" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="memory" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="planning" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="tool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="action" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="feedback" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="700" fill="url(#bg)" rx="16"/>
+
+  <!-- Title -->
+  <text x="500" y="45" text-anchor="middle" fill="#f1f5f9" font-size="24" font-weight="700">
+    AI Agent 核心架构图
+  </text>
+  <text x="500" y="65" text-anchor="middle" fill="#94a3b8" font-size="13">
+    AI Agent 开发究竟是啥？—— 概念、原理、框架与应用全景
+  </text>
+
+  <!-- Central: AI Agent Core -->
+  <rect x="360" y="240" width="280" height="80" rx="40" fill="url(#llm)" filter="url(#glow)"/>
+  <text x="500" y="275" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">🤖 AI Agent 核心</text>
+  <text x="500" y="298" text-anchor="middle" fill="#c7d2fe" font-size="12">大语言模型 (LLM) + 推理引擎</text>
+
+  <!-- Layer 1: Perception -->
+  <rect x="240" y="100" width="520" height="60" rx="12" fill="url(#perception)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="500" y="123" text-anchor="middle" fill="#fff" font-size="16" font-weight="600">👁️ 感知层 (Perception)</text>
+  <text x="500" y="145" text-anchor="middle" fill="#e0f2fe" font-size="12">用户输入 · 环境感知 · 上下文理解 · 多模态信息</text>
+
+  <!-- Arrow: Perception → Core -->
+  <line x1="500" y1="160" x2="500" y2="235" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Layer 2: Memory -->
+  <rect x="70" y="270" width="200" height="60" rx="12" fill="url(#memory)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="170" y="293" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">🧠 记忆模块 (Memory)</text>
+  <text x="170" y="315" text-anchor="middle" fill="#ede9fe" font-size="11">短期记忆 · 长期记忆 · 向量检索</text>
+
+  <!-- Arrow: Memory ↔ Core -->
+  <line x1="270" y1="300" x2="355" y2="275" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <line x1="360" y1="265" x2="270" y2="290" stroke="#a78bfa" stroke-width="2"/>
+
+  <!-- Layer 3: Planning -->
+  <rect x="730" y="270" width="200" height="60" rx="12" fill="url(#planning)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="830" y="293" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">📋 规划模块 (Planning)</text>
+  <text x="830" y="315" text-anchor="middle" fill="#fef3c7" font-size="11">任务分解 · 策略编排 · 子目标调度 · ReAct</text>
+
+  <!-- Arrow: Planning ↔ Core -->
+  <line x1="730" y1="290" x2="645" y2="275" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="640" y1="265" x2="725" y2="285" stroke="#fbbf24" stroke-width="2"/>
+
+  <!-- Arrow: Perception→Memory -->
+  <path d="M240,130 L200,130 L200,270" stroke="#38bdf8" stroke-width="1.5" fill="none" stroke-dasharray="6,3"/>
+  <path d="M760,130 L800,130 L800,270" stroke="#fbbf24" stroke-width="1.5" fill="none" stroke-dasharray="6,3"/>
+
+  <!-- Layer 4: Tool Use -->
+  <rect x="70" y="410" width="250" height="65" rx="12" fill="url(#tool)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="195" y="435" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">🔧 工具调用 (Tool Use)</text>
+  <text x="195" y="458" text-anchor="middle" fill="#d1fae5" font-size="11">API 调用 · 数据库查询 · 搜索引擎 · 代码执行</text>
+
+  <!-- Arrow: Core → Tool -->
+  <line x1="400" y1="320" x2="300" y2="405" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Layer 5: Execution / Action -->
+  <rect x="680" y="410" width="250" height="65" rx="12" fill="url(#action)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="805" y="435" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">⚡ 执行器 (Action)</text>
+  <text x="805" y="458" text-anchor="middle" fill="#fee2e2" font-size="11">动作执行 · 结果合成 · 输出生成 · 系统交互</text>
+
+  <!-- Arrow: Core → Action -->
+  <line x1="600" y1="320" x2="700" y2="405" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Arrow: Tool → Action -->
+  <line x1="320" y1="442" x2="675" y2="442" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="6,3"/>
+
+  <!-- Layer 6: Output / Feedback -->
+  <rect x="240" y="550" width="520" height="60" rx="12" fill="url(#feedback)" filter="url(#shadow)" opacity="0.95"/>
+  <text x="500" y="573" text-anchor="middle" fill="#fff" font-size="16" font-weight="600">🔄 反馈 &amp; 学习 (Feedback)</text>
+  <text x="500" y="595" text-anchor="middle" fill="#fce7f3" font-size="12">结果反馈 · 经验沉淀 · 自我修正 · 持续进化</text>
+
+  <!-- Arrow: Action → Feedback -->
+  <line x1="805" y1="475" x2="805" y2="510" stroke="#f472b6" stroke-width="1.5"/>
+  <path d="M805,510 Q805,530 650,530 L580,530" stroke="#f472b6" stroke-width="1.5" fill="none"/>
+  <line x1="580" y1="530" x2="580" y2="545" stroke="#f472b6" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Arrow: Tool → Feedback -->
+  <line x1="195" y1="475" x2="195" y2="510" stroke="#f472b6" stroke-width="1.5"/>
+  <path d="M195,510 Q195,530 350,530 L420,530" stroke="#f472b6" stroke-width="1.5" fill="none"/>
+  <line x1="420" y1="530" x2="420" y2="545" stroke="#f472b6" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Feedback → Perception loop -->
+  <path d="M240,580 L90,580 L90,130 L235,130" stroke="#f9a8d4" stroke-width="1.5" fill="none" stroke-dasharray="8,4" marker-end="url(#arrow)"/>
+  <text x="45" y="370" fill="#f9a8d4" font-size="11" transform="rotate(-90,45,370)">持续学习与优化闭环</text>
+
+  <!-- Right side legend: Key Concepts -->
+  <rect x="40" y="620" width="920" height="60" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="500" y="642" text-anchor="middle" fill="#64748b" font-size="11">
+    ⚙️ 常用框架：LangChain · AutoGPT · MetaGPT · CrewAI · Dify · Coze  ｜  🎯 应用场景：智能客服 · 代码助手 · 数据分析 · 自动化办公
+  </text>
+  <text x="500" y="662" text-anchor="middle" fill="#475569" font-size="10">
+    💡 核心模式：ReAct (Reason + Act)  ｜  Plan-and-Execute  ｜  Observation → Thought → Action → Observation (OTA循环)
+  </text>
+</svg>

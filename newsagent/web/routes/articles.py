@@ -5,7 +5,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import JSONResponse
 
 from newsagent.database import delete_article, get_article, get_articles, update_article
-from newsagent.web.app import templates
+from newsagent.web.template_utils import templates
 
 router = APIRouter()
 

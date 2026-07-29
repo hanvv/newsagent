@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from newsagent.cli.write import generate_article
 from newsagent.database import get_hot_topics, save_article, save_hot_topics
 from newsagent.sources.manager import deduplicate, fetch_all
-from newsagent.web.app import templates
+from newsagent.web.template_utils import templates
 
 router = APIRouter()
 

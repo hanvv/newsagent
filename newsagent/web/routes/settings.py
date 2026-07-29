@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from newsagent.config import settings
 from newsagent.database import add_source, get_all_sources, set_config, toggle_source
-from newsagent.web.app import templates
+from newsagent.web.template_utils import templates
 
 router = APIRouter()
 
